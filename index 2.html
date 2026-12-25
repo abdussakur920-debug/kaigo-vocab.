@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SSW KAIGO LEARNING CENTER | 介護福祉学習センター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070b0d;
+      --card-bg: rgba(13, 21, 24, 0.84);
+      --border-glow: rgba(16, 185, 129, 0.25);
+      --emerald-glow: #10b981;
+      --coral-active: #ff5b5b;
+      --coral-bg: rgba(255, 91, 91, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Dynamic Rotating Background */
+    #bg-rotator {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      transition: background 1.2s ease, opacity 1s ease;
+    }
+    .bg-theme-1 {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(6, 95, 70, 0.25), transparent 50%),
+        linear-gradient(135deg, #050809 0%, #0b1917 50%, #050708 100%);
+    }
+    .bg-theme-2 {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(52, 211, 153, 0.2), transparent 42%),
+        radial-gradient(circle at 25% 80%, rgba(20, 184, 166, 0.2), transparent 48%),
+        linear-gradient(160deg, #06090b 0%, #0d161a 50%, #040708 100%);
+    }
+    .bg-theme-3 {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 91, 91, 0.12), transparent 45%),
+        linear-gradient(180deg, #070b0d 0%, #091311 55%, #07090b 100%);
+    }
+    #bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      border-radius: 1.1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 15, 20, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px 10px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 500;
+      position: relative;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--coral-active);
+    }
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--coral-active);
+    }
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--coral-bg);
+      color: var(--coral-active);
+      border-radius: 10px;
+    }
+    .nav-icon-wrap {
+      width: 34px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+      transition: all 0.2s ease;
+    }
+    /* Flip card */
+    .flip-scene { perspective: 1000px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      border-radius: 1.1rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-weight: 700;
+    }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      transition: all 0.15s ease;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .opt-btn.selected {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.18);
+      color: #ffffff;
+    }
+    .opt-btn.correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #ecfdf5 !important;
+    }
+    .opt-btn.wrong {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.2) !important;
+      color: #fef2f2 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24">
+  <div id="bg-rotator" class="bg-theme-1"></div>
+  <div id="bg-overlay"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 px-4 py-3 bg-[#070b0d]/85 backdrop-blur-md border-b border-emerald-500/15">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-400 font-bold text-lg shrink-0">
+          介
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight text-white truncate">SSW KAIGO LEARNING CENTER</h1>
+          <p class="text-[11px] text-emerald-400 font-medium truncate">介護福祉学習センター</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-user-badge" class="hidden sm:inline-block text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">Mode Tamu</span>
+        <button id="btn-header-login" onclick="window.loginWithGoogle()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-200 transition">
+          Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: BERANDA ==================== -->
+    <section id="tab-beranda" class="space-y-4">
+      <!-- Profile & Auth Card -->
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span id="user-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              ● Mode Tamu
+            </span>
+            <h2 class="text-xl font-bold text-white">Halo, <span id="user-name">Sahabat Kaigo</span></h2>
+            <p class="text-xs text-slate-400">Siap memperkuat kosakata dan latihan soal SSW Kaigo (特定技能・介護) hari ini?</p>
+          </div>
+          <img id="user-avatar" src="" alt="" class="w-11 h-11 rounded-full border border-emerald-400/40 hidden object-cover" />
+        </div>
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span id="auth-desc" class="text-xs text-slate-400">Masuk dengan akun Google untuk keamanan & sinkronisasi profil.</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-login-google" onclick="window.loginWithGoogle()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold shadow hover:bg-slate-100 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Login Google
+            </button>
+            <button id="btn-logout-google" onclick="window.logoutGoogle()" class="hidden px-3.5 py-2 rounded-xl bg-red-500/20 text-red-300 border border-red-500/30 text-xs font-bold hover:bg-red-500/30 transition">
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Grid -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="glass-card p-3.5 text-center">
+          <div id="stat-hafal" class="text-2xl font-extrabold text-emerald-400">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Kosakata Hafal</div>
+        </div>
+        <div class="glass-card p-3.5 text-center">
+          <div id="stat-mastery" class="text-2xl font-extrabold text-amber-400">0%</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Skor Rata-rata</div>
+        </div>
+        <div class="glass-card p-3.5 text-center">
+          <div id="stat-fav" class="text-2xl font-extrabold text-[#ff5b5b]">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Soal Favorit</div>
+        </div>
+      </div>
+
+      <!-- 4 Main Menus -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">4 Menu Utama Latihan & Simulasi</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="openLatihan('id')" class="glass-card p-4 text-left hover:border-emerald-400/60 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg shrink-0">🇮🇩</div>
+            <div>
+              <div class="font-bold text-sm text-white">Latihan Soal Indonesia</div>
+              <div class="text-xs text-slate-400 mt-0.5">Pilihan ganda A–D + pembahasan lengkap dari PDF Part 2, 3, 4.</div>
+            </div>
+          </button>
+          <button onclick="openLatihan('jp')" class="glass-card p-4 text-left hover:border-emerald-400/60 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-300 flex items-center justify-center text-lg shrink-0">🇯🇵</div>
+            <div>
+              <div class="font-bold text-sm text-white">Latihan Soal Jepang</div>
+              <div class="text-xs text-slate-400 mt-0.5">Kanji/Hiragana asli + terjemahan Indonesia setelah menjawab.</div>
+            </div>
+          </button>
+          <button onclick="openSimulasi('id')" class="glass-card p-4 text-left hover:border-[#ff5b5b]/60 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center text-lg shrink-0">⏱️</div>
+            <div>
+              <div class="font-bold text-sm text-white">Simulasi Ujian Indonesia</div>
+              <div class="text-xs text-slate-400 mt-0.5">Timer, navigasi nomor soal, nilai & pembahasan di akhir.</div>
+            </div>
+          </button>
+          <button onclick="openSimulasi('jp')" class="glass-card p-4 text-left hover:border-[#ff5b5b]/60 transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-300 flex items-center justify-center text-lg shrink-0">📝</div>
+            <div>
+              <div class="font-bold text-sm text-white">Simulasi Ujian Jepang</div>
+              <div class="text-xs text-slate-400 mt-0.5">Ujian acak bahasa Jepang + terjemahan di akhir sesi.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Riwayat Hasil Terakhir</h3>
+          <button onclick="switchTab('latihan')" class="text-xs text-emerald-400 font-semibold">Buka Latihan →</button>
+        </div>
+        <div id="home-history-list" class="text-xs text-slate-400">Belum ada riwayat simulasi atau latihan.</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: KOTOBA ==================== -->
+    <section id="tab-kotoba" class="hidden space-y-3">
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Bank Kotoba Kaigo (Part 1–3)</h2>
+            <p class="text-xs text-slate-400">Total <span id="kotoba-total" class="text-emerald-400 font-bold">0</span> kosakata dari PDF Sensei Ngapak.</p>
+          </div>
+          <span id="kotoba-hafal-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">0 Hafal</span>
+        </div>
+        <input id="kotoba-search" type="text" oninput="renderKotoba()" placeholder="Cari kanji, hiragana, atau arti Indonesia..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="kotoba-cat-chips"></div>
+      </div>
+      <div id="kotoba-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: KANJI (FLASHCARD) ==================== -->
+    <section id="tab-kanji" class="hidden space-y-4">
+      <div class="glass-card p-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Flashcard Kanji Kaigo</h2>
+          <p class="text-xs text-slate-400">Ketuk kartu untuk melihat cara baca & artinya.</p>
+        </div>
+        <span id="fc-counter" class="text-xs font-bold text-emerald-400">1 / 1</span>
+      </div>
+      <div class="flip-scene">
+        <div id="fc-card" class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-face glass-card border-emerald-400/40">
+            <span id="fc-cat" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 mb-3">Part 1</span>
+            <div id="fc-jp" class="text-4xl font-bold text-white">介護</div>
+            <div class="text-xs text-slate-400 mt-4">Ketuk untuk membalik kartu</div>
+          </div>
+          <div class="flip-face flip-back glass-card border-[#ff5b5b]/40">
+            <div id="fc-hira" class="text-xl font-bold text-emerald-400 mb-2">かいご</div>
+            <div id="fc-id" class="text-2xl font-extrabold text-white">Perawatan Lansia</div>
+            <div class="text-xs text-slate-400 mt-4">Ketuk untuk kembali</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="moveFlashcard(-1)" class="flex-1 py-3 rounded-xl glass-card text-sm font-bold text-slate-200">← Sebelumnya</button>
+        <button onclick="moveFlashcard(1)" class="flex-1 py-3 rounded-xl btn-emerald text-sm">Berikutnya →</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LATIHAN & SIMULASI ==================== -->
+    <section id="tab-latihan" class="hidden space-y-4">
+      <!-- Mode Selector View -->
+      <div id="latihan-lobby" class="space-y-3">
+        <div class="glass-card p-4 space-y-3">
+          <h2 class="text-base font-bold text-white">Pusat Latihan Soal & Simulasi SSW Kaigo</h2>
+          <p class="text-xs text-slate-400">Pilih bahasa, filter topik, atau ulangi soal yang pernah salah/favorit.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="startQuizMode('latihan', 'id')" class="py-3 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold">🇮🇩 Latihan Indonesia</button>
+            <button onclick="startQuizMode('latihan', 'jp')" class="py-3 px-3 rounded-xl bg-blue-500/15 border border-blue-500/35 text-blue-300 text-xs font-bold">🇯🇵 Latihan Jepang</button>
+            <button onclick="startQuizMode('simulasi', 'id')" class="py-3 px-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold">⏱️ Simulasi ID (Ujian)</button>
+            <button onclick="startQuizMode('simulasi', 'jp')" class="py-3 px-3 rounded-xl bg-purple-500/15 border border-purple-500/35 text-purple-300 text-xs font-bold">📝 Simulasi JP (Ujian)</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+            <select id="filter-topic" class="px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white">
+              <option value="ALL">Semua Sumber PDF / Topik</option>
+            </select>
+            <button onclick="startSpecialQuiz('wrong')" class="py-2 px-3 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">🔁 Ulangi Salah (<span id="count-wrong">0</span>)</button>
+          </div>
+          <button onclick="startSpecialQuiz('fav')" class="w-full py-2 px-3 rounded-lg bg-white/5 border border-white/10 text-slate-200 text-xs font-semibold">★ Latihan Soal Favorit (<span id="count-fav">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Active Quiz / Simulation View -->
+      <div id="latihan-active" class="hidden space-y-3">
+        <div class="glass-card p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button onclick="exitQuiz()" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">← Keluar</button>
+            <span id="quiz-mode-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Latihan</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quiz-timer" class="hidden text-xs font-mono font-bold text-amber-300">10:00</span>
+            <span id="quiz-progress-text" class="text-xs font-bold text-white">1 / 10</span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <span id="q-source" class="text-[11px] px-2 py-0.5 rounded bg-white/10 text-slate-300">PDF</span>
+            <button id="q-fav-btn" onclick="toggleFavoriteCurrent()" class="text-lg leading-none text-slate-400 hover:text-amber-400" title="Tandai Favorit">☆</button>
+          </div>
+          <p id="q-text" class="text-sm sm:text-base font-semibold text-white leading-relaxed whitespace-pre-line"></p>
+          <div id="q-options" class="space-y-2.5"></div>
+
+          <!-- Instant Feedback (Latihan Mode only) -->
+          <div id="q-feedback" class="hidden p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs leading-relaxed">
+            <div id="fb-status" class="font-bold text-sm"></div>
+            <div id="fb-translation" class="hidden text-sky-300"></div>
+            <div id="fb-explain" class="text-slate-200"></div>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-semibold text-slate-200">← Sebelumnya</button>
+            <button id="btn-next-q" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl btn-emerald text-xs">Selanjutnya →</button>
+            <button id="btn-finish-sim" onclick="finishSimulation()" class="hidden px-5 py-2.5 rounded-xl bg-[#ff5b5b] text-white text-xs font-bold">Selesai & Nilai</button>
+          </div>
+        </div>
+
+        <!-- Simulation Number Grid -->
+        <div id="sim-nav-wrap" class="hidden glass-card p-3">
+          <div class="text-[11px] text-slate-400 mb-2">Navigasi Nomor Soal</div>
+          <div id="sim-nav-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Result Summary View -->
+      <div id="latihan-result" class="hidden space-y-4">
+        <div class="glass-card p-6 text-center space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Hasil Sesi Selesai</div>
+          <div id="res-percent" class="text-5xl font-extrabold text-white">0%</div>
+          <div class="flex justify-center gap-6 text-sm pt-2">
+            <span class="text-emerald-400 font-bold">✓ Benar: <span id="res-correct">0</span></span>
+            <span class="text-rose-400 font-bold">✕ Salah: <span id="res-wrong">0</span></span>
+          </div>
+          <div class="flex gap-2 justify-center pt-3">
+            <button onclick="exitQuiz()" class="px-5 py-2.5 rounded-xl btn-emerald text-xs">Kembali ke Menu</button>
+            <button onclick="startSpecialQuiz('wrong')" class="px-5 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">Ulangi yang Salah</button>
+          </div>
+        </div>
+        <div id="res-review-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: MENU ==================== -->
+    <section id="tab-menu" class="hidden space-y-3">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-white">Tema Background (Wallpaper)</h2>
+        <p class="text-xs text-slate-400">Pilih suasana gelap bernuansa emerald atau biarkan berganti otomatis.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setBgTheme(1)" class="py-2.5 px-3 rounded-xl bg-white/5 border border-emerald-500/30 text-xs font-semibold">Emerald Glow 1</button>
+          <button onclick="setBgTheme(2)" class="py-2.5 px-3 rounded-xl bg-white/5 border border-teal-500/30 text-xs font-semibold">Emerald Glow 2</button>
+          <button onclick="setBgTheme(3)" class="py-2.5 px-3 rounded-xl bg-white/5 border border-rose-500/30 text-xs font-semibold">Dark Accent 3</button>
+          <button onclick="toggleAutoBg()" id="btn-auto-bg" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold">Auto Ganti: ON</button>
+        </div>
+      </div>
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-white">Data & Progres Lokal</h2>
+        <p class="text-xs text-slate-400">Semua skor, kosakata hafal, soal favorit, dan riwayat latihan tersimpan otomatis di browser HP kamu.</p>
+        <button onclick="resetAllProgress()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/35 text-red-300 text-xs font-bold hover:bg-red-500/25">Reset Semua Progres Belajar</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (5 Tabs) -->
+  <nav class="nav-bar">
+    <div class="max-w-3xl mx-auto flex items-center">
+      <button class="nav-btn active" data-tab="beranda" onclick="switchTab('beranda')">
+        <div class="nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+        </div>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-btn" data-tab="kotoba" onclick="switchTab('kotoba')">
+        <div class="nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5V5a2 2 0 012-2h14v14H6.5a2.5 2.5 0 00-2.5 2.5z"/></svg>
+        </div>
+        <span>Kotoba</span>
+      </button>
+      <button class="nav-btn" data-tab="kanji" onclick="switchTab('kanji')">
+        <div class="nav-icon-wrap"><span class="text-lg font-bold leading-none">漢</span></div>
+        <span>Kanji</span>
+      </button>
+      <button class="nav-btn" data-tab="latihan" onclick="switchTab('latihan')">
+        <div class="nav-icon-wrap"><span class="text-lg font-bold leading-none">試</span></div>
+        <span>Latihan</span>
+      </button>
+      <button class="nav-btn" data-tab="menu" onclick="switchTab('menu')">
+        <div class="nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        </div>
+        <span>Menu</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Firebase Google Auth -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAP2V0feQOvGEB4M3Wg0gDxmAuDN-F7Opw",
+      authDomain: "kaigo-vocab.firebaseapp.com",
+      projectId: "kaigo-vocab",
+      storageBucket: "kaigo-vocab.firebasestorage.app",
+      messagingSenderId: "636437874763",
+      appId: "1:636437874763:web:4955578859ae36dfe4e5ce",
+      measurementId: "G-FX94QTWWRM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    window.loginWithGoogle = async function() {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        alert("Login gagal: " + e.message);
+      }
+    };
+    window.logoutGoogle = async function() {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      const nameEl = document.getElementById("user-name");
+      const pill = document.getElementById("user-status-pill");
+      const avatar = document.getElementById("user-avatar");
+      const headerBadge = document.getElementById("header-user-badge");
+      const headerBtn = document.getElementById("btn-header-login");
+      const loginBtn = document.getElementById("btn-login-google");
+      const logoutBtn = document.getElementById("btn-logout-google");
+      const desc = document.getElementById("auth-desc");
+
+      if (user) {
+        const display = user.displayName || user.email;
+        nameEl.textContent = display;
+        pill.textContent = "● Terverifikasi Google";
+        if (user.photoURL) { avatar.src = user.photoURL; avatar.classList.remove("hidden"); }
+        headerBadge.textContent = display.split(" ")[0];
+        headerBtn.classList.add("hidden");
+        loginBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        desc.textContent = "Login sebagai " + user.email;
+      } else {
+        nameEl.textContent = "Sahabat Kaigo";
+        pill.textContent = "● Mode Tamu";
+        avatar.classList.add("hidden");
+        headerBadge.textContent = "Mode Tamu";
+        headerBtn.classList.remove("hidden");
+        loginBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        desc.textContent = "Masuk dengan akun Google untuk keamanan & sinkronisasi profil.";
+      }
+    });
+  </script>
+
+  <!-- App Data & Logic -->
+  <script>
+    // ====== 1. BANK KOSAKATA LENGKAP (DARI PDF PART 1, 2, 3) ======
+    const KOTOBA_DATA = [
+      // Part 1 - Dasar & Aktivitas
+      { jp: "高齢者", hira: "こうれいしゃ", id: "Lansia", cat: "Part 1" },
+      { jp: "利用者", hira: "りようしゃ", id: "Pengguna layanan", cat: "Part 1" },
+      { jp: "介護職", hira: "かいごしょく", id: "Perawat lansia", cat: "Part 1" },
+      { jp: "看護職", hira: "かんごしょく", id: "Perawat medis", cat: "Part 1" },
+      { jp: "施設", hira: "しせつ", id: "Panti / fasilitas", cat: "Part 1" },
+      { jp: "病院", hira: "びょういん", id: "Rumah sakit", cat: "Part 1" },
+      { jp: "お世話する", hira: "おせわする", id: "Merawat", cat: "Part 1" },
+      { jp: "支えます", hira: "ささえます", id: "Menopang", cat: "Part 1" },
+      { jp: "移乗", hira: "いじょう", id: "Berpindah (kasur ke kursi roda)", cat: "Part 1" },
+      { jp: "移動", hira: "いどう", id: "Berpindah ruangan / tempat", cat: "Part 1" },
+      { jp: "介助", hira: "かいじょ", id: "Membantu / pendampingan", cat: "Part 1" },
+      { jp: "準備", hira: "じゅんび", id: "Mempersiapkan", cat: "Part 1" },
+      { jp: "挨拶", hira: "あいさつ", id: "Ucapan salam", cat: "Part 1" },
+      { jp: "診察", hira: "しんさつ", id: "Pemeriksaan medis (dokter)", cat: "Part 1" },
+      { jp: "検査", hira: "けんさ", id: "Tes pemeriksaan", cat: "Part 1" },
+      { jp: "起床介助", hira: "きしょうかいじょ", id: "Bantuan bangun tidur", cat: "Part 1" },
+      { jp: "排泄介助", hira: "はいせつかいじょ", id: "Bantuan eliminasi (BAK/BAB)", cat: "Part 1" },
+      { jp: "食事介助", hira: "しょくじかいじょ", id: "Bantuan makan", cat: "Part 1" },
+      { jp: "着脱介助", hira: "ちゃくだつかいじょ", id: "Bantuan ganti baju", cat: "Part 1" },
+      { jp: "就寝介助", hira: "しゅうしんかいじょ", id: "Bantuan tidur", cat: "Part 1" },
+      // Part 1 - Posisi Tubuh & Alat
+      { jp: "仰臥位 / 仰向け", hira: "ぎょうがい / あおむけ", id: "Tidur terlentang", cat: "Part 1" },
+      { jp: "伏臥位 / うつ伏せ", hira: "ふくがい / うつぶせ", id: "Tidur tengkurap", cat: "Part 1" },
+      { jp: "側臥位 / 横向き", hira: "そくがい / よこむき", id: "Tidur miring", cat: "Part 1" },
+      { jp: "端座位", hira: "たんざい", id: "Duduk tegap di tepi kasur", cat: "Part 1" },
+      { jp: "起座位", hira: "きざい", id: "Posisi duduk ortopnea", cat: "Part 1" },
+      { jp: "半座位", hira: "はんざい", id: "Duduk semi-Fowler", cat: "Part 1" },
+      { jp: "長座位", hira: "ちょうざい", id: "Duduk kaki lurus", cat: "Part 1" },
+      { jp: "体位変換", hira: "たいいへんかん", id: "Perubahan posisi tubuh", cat: "Part 1" },
+      { jp: "残存機能", hira: "ざんぞんきのう", id: "Fungsi tubuh yang aktif/tersisa", cat: "Part 1" },
+      { jp: "離床", hira: "りしょう", id: "Beranjak dari tempat tidur", cat: "Part 1" },
+      { jp: "臥床", hira: "がしょう", id: "Berbaring di tempat tidur", cat: "Part 1" },
+      { jp: "車椅子", hira: "くるまいす", id: "Kursi roda", cat: "Part 1" },
+      { jp: "杖", hira: "つえ", id: "Tongkat", cat: "Part 1" },
+      { jp: "歩行器", hira: "ほこうき", id: "Walker / alat bantu jalan", cat: "Part 1" },
+      { jp: "介助用ブレーキ", hira: "かいじょようぶれーき", id: "Rem bantuan kursi roda", cat: "Part 1" },
+      { jp: "ティッピングレバー", hira: "てぃっぴんぐればー", id: "Tuas pengungkit roda depan", cat: "Part 1" },
+      { jp: "転倒", hira: "てんとう", id: "Jatuh (di lantai)", cat: "Part 1" },
+      { jp: "転落", hira: "てんらく", id: "Jatuh (dari ketinggian/kasur)", cat: "Part 1" },
+      { jp: "手すり", hira: "てすり", id: "Pegangan tangan", cat: "Part 1" },
+      { jp: "床頭台", hira: "しょうとうだい", id: "Meja samping tempat tidur", cat: "Part 1" },
+      { jp: "主食", hira: "しゅしょく", id: "Makanan pokok (nasi)", cat: "Part 1" },
+      { jp: "主菜", hira: "しゅさい", id: "Menu utama", cat: "Part 1" },
+      { jp: "副菜", hira: "ふくさい", id: "Menu sampingan", cat: "Part 1" },
+      { jp: "汁物", hira: "しるもの", id: "Sup", cat: "Part 1" },
+      { jp: "自助具", hira: "じじょぐ", id: "Alat bantu mandiri", cat: "Part 1" },
+      // Part 2 - Kesehatan, Tubuh & Eliminasi
+      { jp: "誤嚥", hira: "ごえん", id: "Aspirasi (makanan masuk saluran napas)", cat: "Part 2" },
+      { jp: "献立", hira: "こんだて", id: "Menu makanan", cat: "Part 2" },
+      { jp: "配膳", hira: "はいぜん", id: "Membagikan makanan", cat: "Part 2" },
+      { jp: "下膳", hira: "げぜん", id: "Merapikan makanan", cat: "Part 2" },
+      { jp: "水分補給", hira: "すいぶんほきゅう", id: "Pemberian cairan", cat: "Part 2" },
+      { jp: "服薬", hira: "ふくやく", id: "Minum obat", cat: "Part 2" },
+      { jp: "口腔ケア", hira: "こうくうけあ", id: "Oral hygiene / perawatan mulut", cat: "Part 2" },
+      { jp: "脱水症状", hira: "だっすいしょうじょう", id: "Dehidrasi", cat: "Part 2" },
+      { jp: "頭痛", hira: "ずつう", id: "Sakit kepala", cat: "Part 2" },
+      { jp: "腰痛", hira: "ようつう", id: "Sakit pinggang", cat: "Part 2" },
+      { jp: "腹痛", hira: "ふくつう", id: "Sakit perut", cat: "Part 2" },
+      { jp: "便秘", hira: "べんぴ", id: "Konstipasi / sembelit", cat: "Part 2" },
+      { jp: "下痢", hira: "げり", id: "Diare", cat: "Part 2" },
+      { jp: "骨折", hira: "こっせつ", id: "Patah tulang", cat: "Part 2" },
+      { jp: "患側", hira: "かんそく", id: "Bagian tubuh yang sakit/lumpuh", cat: "Part 2" },
+      { jp: "健側", hira: "けんそく", id: "Bagian tubuh yang sehat", cat: "Part 2" },
+      { jp: "脱健着患", hira: "だっけんちゃっかん", id: "Lepas dari sisi sehat, pakai dari sisi sakit", cat: "Part 2" },
+      { jp: "申し送り", hira: "もうしおくり", id: "Operan / serah terima shift", cat: "Part 2" },
+      { jp: "報告", hira: "ほうこく", id: "Laporan", cat: "Part 2" },
+      { jp: "記録", hira: "きろく", id: "Catatan", cat: "Part 2" },
+      { jp: "認知症", hira: "にんちしょう", id: "Demensia", cat: "Part 2" },
+      { jp: "妄想", hira: "もうそう", id: "Delusi", cat: "Part 2" },
+      { jp: "徘徊", hira: "はいかい", id: "Berkeliaran", cat: "Part 2" },
+      { jp: "浣腸", hira: "かんちょう", id: "Enema", cat: "Part 2" },
+      { jp: "摘便", hira: "てきべん", id: "Disimpaksi feses", cat: "Part 2" },
+      { jp: "尿器", hira: "にょうき", id: "Pispot urine", cat: "Part 2" },
+      { jp: "便器", hira: "べんき", id: "Pispot feses", cat: "Part 2" },
+      { jp: "ポータブルトイレ", hira: "ぽーたぶるといれ", id: "Toilet portabel", cat: "Part 2" },
+      // Part 3 - Perawatan, Shift & Perasaan
+      { jp: "除菌", hira: "じょきん", id: "Sterilisasi", cat: "Part 3" },
+      { jp: "体温計", hira: "たいおんけい", id: "Termometer", cat: "Part 3" },
+      { jp: "ガーグルベースン", hira: "がーぐるべーすん", id: "Gargle basin (wadah kumur)", cat: "Part 3" },
+      { jp: "入れ歯", hira: "いれば", id: "Gigi palsu", cat: "Part 3" },
+      { jp: "ナースコール", hira: "なーすこーる", id: "Nurse call (bel perawat)", cat: "Part 3" },
+      { jp: "早番", hira: "はやばん", id: "Shift pagi", cat: "Part 3" },
+      { jp: "日勤", hira: "にっきん", id: "Shift siang", cat: "Part 3" },
+      { jp: "遅番", hira: "おそばん", id: "Shift sore", cat: "Part 3" },
+      { jp: "夜勤", hira: "やきん", id: "Shift malam", cat: "Part 3" },
+      { jp: "尿失禁", hira: "にょうしっきん", id: "Ngompol urine / inkontinensia urine", cat: "Part 3" },
+      { jp: "便失禁", hira: "べんしっきん", id: "Ngompol feses / inkontinensia feses", cat: "Part 3" },
+      { jp: "尿意", hira: "にょうい", id: "Keinginan BAK", cat: "Part 3" },
+      { jp: "便意", hira: "べんい", id: "Keinginan BAB", cat: "Part 3" },
+      { jp: "同性介助", hira: "どうせいかいじょ", id: "Bantuan sesama jenis", cat: "Part 3" },
+      { jp: "異性介助", hira: "いせいかいじょ", id: "Bantuan lawan jenis", cat: "Part 3" },
+      { jp: "自立支援", hira: "じりつしえん", id: "Dukungan kemandirian", cat: "Part 3" },
+      { jp: "声掛け", hira: "こえかけ", id: "Aba-aba / menyapa", cat: "Part 3" },
+      { jp: "洗髪", hira: "せんぱつ", id: "Cuci rambut / keramas", cat: "Part 3" },
+      { jp: "浴槽", hira: "よくそう", id: "Bak mandi", cat: "Part 3" },
+      { jp: "脱衣所", hira: "だついじょ", id: "Ruang ganti pakaian", cat: "Part 3" },
+      { jp: "清拭", hira: "せいしき", id: "Seka tubuh", cat: "Part 3" },
+      { jp: "錠剤", hira: "じょうざい", id: "Obat tablet", cat: "Part 3" },
+      { jp: "粉薬", hira: "こなぐすり", id: "Obat bubuk", cat: "Part 3" },
+      { jp: "水薬", hira: "みずぐすり", id: "Obat cair", cat: "Part 3" },
+      { jp: "オムツ", hira: "おむつ", id: "Popok perekat", cat: "Part 3" },
+      { jp: "リハビリパンツ", hira: "りはびりぱんつ", id: "Popok rehabilitasi (celana)", cat: "Part 3" },
+      { jp: "パッド", hira: "ぱっど", id: "Pad popok", cat: "Part 3" },
+      { jp: "看取る", hira: "みとる", id: "Mendampingi saat menjelang ajal", cat: "Part 3" }
+    ];
+
+    // ====== 2. BANK SOAL BAHASA INDONESIA (DARI PART 2, 3, 4 PDF) ======
+    const QUIZ_ID = [
+      {
+        id: "id_1", src: "Part 2 (PDF Part 6)", topic: "Dasar Kaigo",
+        q: "Apa yang dimaksud dengan ekskresi berdasarkan fungsi organ tubuh manusia?",
+        opts: [
+          "Proses tubuh memasukkan oksigen dan zat makanan ke dalam sel",
+          "Proses mengeluarkan zat sisa metabolisme dari dalam tubuh melalui ginjal, paru-paru, kulit, dan hati",
+          "Proses mengubah makanan menjadi zat sederhana di usus",
+          "Proses mengedarkan oksigen dan hormon melalui pembuluh darah"
+        ],
+        ans: 1,
+        exp: "Ekskresi adalah proses pengeluaran zat sisa metabolisme dari dalam tubuh melalui organ ekskresi seperti ginjal, paru-paru, kulit, dan hati."
+      },
+      {
+        id: "id_2", src: "Part 2 (PDF Part 6)", topic: "Kursi Roda",
+        q: "Cara yang benar saat membantu pengguna kursi roda menuruni jalan miring/turunan adalah...",
+        opts: [
+          "Caregiver berjalan menghadap ke depan di belakang kursi roda",
+          "Caregiver berjalan mundur (menghadap ke belakang) sambil memastikan keamanan di bagian belakang",
+          "Caregiver berjalan di samping tanpa memegang pegangan",
+          "Caregiver mendorong kursi roda dengan cepat agar segera sampai bawah"
+        ],
+        ans: 1,
+        exp: "Saat menuruni lereng, caregiver berjalan mundur agar posisi pengguna stabil bersandar dan mencegah pengguna terjatuh ke depan."
+      },
+      {
+        id: "id_3", src: "Part 2 (PDF Part 6)", topic: "Bantuan Makan",
+        q: "Apa hal yang paling penting diperhatikan saat memberikan bantuan makan kepada pengguna tunanetra?",
+        opts: [
+          "Langsung menyuapkan makanan agar cepat",
+          "Memberitahukan jenis makanan dan posisi makanan (metode arah jarum jam) sebelum menyuapkan",
+          "Memberikan makanan tanpa berbicara",
+          "Mengubah posisi makanan setiap kali menyuapkan"
+        ],
+        ans: 1,
+        exp: "Metode arah jarum jam (clock position) membantu pengguna tunanetra mengenali posisi lauk dan nasi secara mandiri."
+      },
+      {
+        id: "id_4", src: "Part 2 (PDF Part 6)", topic: "Komunikasi",
+        q: "Apa yang sebaiknya dilakukan saat berkomunikasi dengan pengguna yang mengalami afasia?",
+        opts: [
+          "Berbicara dengan cepat",
+          "Mengabaikan perkataannya jika sulit dipahami",
+          "Berbicara dengan suara sangat keras",
+          "Menggunakan kalimat sederhana yang mudah dipahami dan berbicara perlahan serta jelas"
+        ],
+        ans: 3,
+        exp: "Afasia adalah gangguan bahasa akibat kerusakan otak. Kalimat sederhana, tempo perlahan, dan jelas memudahkan pemahaman pengguna."
+      },
+      {
+        id: "id_5", src: "Part 2 (PDF Part 6)", topic: "Bantuan Berjalan",
+        q: "Posisi perawat lansia (kaigoshoku) yang tepat pada bantuan berjalan di jalan datar untuk pengguna dengan hemiplegia kiri adalah...",
+        opts: [
+          "Berada di sisi kanan (sisi sehat)",
+          "Berada tepat di belakang tanpa menopang",
+          "Berada di depan sambil memegang kedua tangan",
+          "Berada sedikit di belakang pada sisi kiri (sisi lumpuh) untuk menopang pinggul/tubuhnya"
+        ],
+        ans: 3,
+        exp: "Untuk mencegah jatuh pada sisi yang lemah, perawat selalu berdiri di sisi yang mengalami kelumpuhan (kiri)."
+      },
+      {
+        id: "id_6", src: "Part 2 (PDF Part 6)", topic: "Mandi & Seka",
+        q: "Bagaimanakah urutan arah yang tepat saat menyeka kaki pengguna?",
+        opts: [
+          "Dari paha menuju ujung jari kaki",
+          "Dari lutut menuju paha lalu kembali ke ujung kaki",
+          "Dari ujung kaki menuju paha (distal ke proksimal)",
+          "Dari paha menuju lutut saja"
+        ],
+        ans: 2,
+        exp: "Menyeka dari ujung (distal) menuju pangkal (proksimal) mengikuti aliran darah balik vena menuju jantung."
+      },
+      {
+        id: "id_7", src: "Part 2 (PDF Part 6)", topic: "Eliminasi",
+        q: "Apa yang dimaksud dengan inkontinensia urin stres?",
+        opts: [
+          "Urin keluar karena tidak sempat pergi ke toilet",
+          "Urin keluar ketika tekanan di dalam perut meningkat (batuk, bersin, tertawa)",
+          "Urin keluar karena terlalu banyak minum air",
+          "Urin keluar hanya saat tidur nyenyak"
+        ],
+        ans: 1,
+        exp: "Inkontinensia stres terjadi saat tekanan intra-abdomen meningkat seperti saat batuk, bersin, atau tertawa."
+      },
+      {
+        id: "id_8", src: "Part 2 (PDF Part 6)", topic: "Kesehatan & Otak",
+        q: "Memori yang memungkinkan seseorang melakukan gerakan atau keterampilan fisik yang sudah lama dipelajari disebut...",
+        opts: [
+          "Memori prosedural",
+          "Memori semantik",
+          "Memori episodik",
+          "Memori sensorik"
+        ],
+        ans: 0,
+        exp: "Memori prosedural adalah ingatan tentang keterampilan/kebiasaan tubuh yang biasanya masih bertahan lama pada penderita demensia."
+      },
+      {
+        id: "id_9", src: "Part 2 (PDF Part 6)", topic: "Bantuan Berpakaian",
+        q: "Seorang lansia mengalami hemiplegia sebelah kiri dan ingin memakai pakaian. Cara yang tepat adalah...",
+        opts: [
+          "Memasukkan tangan kanan terlebih dahulu, lalu tangan kiri",
+          "Memasukkan tangan yang lumpuh (kiri) terlebih dahulu, lalu tangan yang sehat (kanan)",
+          "Caregiver langsung memakaikan seluruh pakaian",
+          "Meminta lansia menggunakan tangan lumpuh saja"
+        ],
+        ans: 1,
+        exp: "Prinsip 脱健着患 (dakken chakkan): melepas dari sisi sehat, memakai dari sisi sakit/lumpuh terlebih dahulu."
+      },
+      {
+        id: "id_10", src: "Part 3 (PDF Part 7)", topic: "Perawatan Diri",
+        q: "Mengapa memotong kuku pada lansia dianjurkan dilakukan setelah mandi?",
+        opts: [
+          "Karena kuku menjadi lebih panjang",
+          "Karena kuku tidak boleh dipotong sebelum mandi dalam kondisi apa pun",
+          "Karena setelah mandi lansia mengantuk",
+          "Karena kuku menjadi lebih lunak sehingga lebih mudah dan aman dipotong"
+        ],
+        ans: 3,
+        exp: "Air hangat saat mandi membuat kuku menjadi lunak sehingga mengurangi risiko kuku pecah atau melukai kulit."
+      },
+      {
+        id: "id_11", src: "Part 4 (PDF Part 8)", topic: "Prinsip Kaigo",
+        q: "Dalam perawatan lansia, apakah yang dimaksud dengan QOL (Quality of Life)?",
+        opts: [
+          "Kondisi kesehatan bebas dari penyakit",
+          "Kemampuan melakukan seluruh aktivitas secara mandiri",
+          "Tingkat kepuasan hidup pengguna berdasarkan kondisi dan pengalaman hidupnya",
+          "Upaya perawat memenuhi semua kebutuhan tanpa melibatkan pengguna"
+        ],
+        ans: 2,
+        exp: "QOL mencakup kepuasan hidup, kenyamanan, hubungan sosial, dan menjalani kehidupan yang bermakna."
+      },
+      {
+        id: "id_12", src: "Part 4 (PDF Part 8)", topic: "Anatomi & Kesehatan",
+        q: "Bagian otak yang berperan penting mengatur homeostasis seperti suhu tubuh, rasa haus, dan keseimbangan cairan adalah...",
+        opts: [
+          "Otak kecil (serebelum)",
+          "Hipotalamus",
+          "Sumsum tulang belakang",
+          "Hipokampus"
+        ],
+        ans: 1,
+        exp: "Hipotalamus adalah pusat pengaturan suhu tubuh, rasa haus, lapar, dan homeostasis tubuh."
+      },
+      {
+        id: "id_13", src: "Part 4 (PDF Part 8)", topic: "Body Mechanics",
+        q: "Manakah tindakan yang benar untuk menerapkan prinsip body mechanics?",
+        opts: [
+          "Membuka kedua kaki selebar bahu, menekuk lutut, dan menjaga punggung tetap lurus saat bergerak",
+          "Menjauhkan posisi kaki dari tubuh lansia",
+          "Membungkukkan badan dan mengangkat menggunakan kekuatan pinggang",
+          "Memutar pinggang sambil mengangkat tubuh lansia"
+        ],
+        ans: 0,
+        exp: "Posisi kuda-kuda yang lebar, lutut menekuk, dan punggung lurus melindungi pinggang caregiver dari cedera."
+      },
+      {
+        id: "id_14", src: "Part 3 (PDF Part 7)", topic: "Pencernaan",
+        q: "Sistem pencernaan menjadi lebih aktif saat peran dari saraf berikut meningkat, yaitu...",
+        opts: [
+          "Saraf parasimpatik",
+          "Saraf simpatik",
+          "Saraf otonom",
+          "Saraf somatik"
+        ],
+        ans: 0,
+        exp: "Saraf parasimpatik aktif saat tubuh beristirahat sehingga memperlambat detak jantung dan meningkatkan pencernaan."
+      },
+      {
+        id: "id_15", src: "Part 2 (PDF Part 6)", topic: "Kelenjar Kulit",
+        q: "Apa nama kelenjar keringat yang tersebar di hampir seluruh tubuh dan berfungsi mengatur suhu tubuh?",
+        opts: [
+          "Kelenjar apokrin",
+          "Kelenjar sebasea",
+          "Kelenjar ekrin",
+          "Kelenjar endokrin"
+        ],
+        ans: 2,
+        exp: "Kelenjar ekrin menghasilkan keringat encer tidak berbau untuk menurunkan suhu tubuh."
+      }
+    ];
+
+    // ====== 3. BANK SOAL BAHASA JEPANG (DARI PDF JP PART 1, 3, 4, 24) ======
+    const QUIZ_JP = [
+      {
+        id: "jp_1", src: "JP Part 1", topic: "Kosakata Dasar",
+        q: "「換気（かんき）」の意味に近い言葉はどれですか。",
+        opts: ["空気（くうき）", "空（そら）", "雲（くも）", "雨（あめ）"],
+        ans: 0,
+        tr: "Apa kata yang maknanya paling dekat dengan 「換気 (ventilasi/pertukaran udara)」?",
+        exp: "換気 (kanki) adalah pertukaran udara, sehingga berkaitan erat dengan 空気 (kuuki = udara)."
+      },
+      {
+        id: "jp_2", src: "JP Part 1", topic: "Kosakata Dasar",
+        q: "「パジャマ」の意味に近い言葉はどれですか。",
+        opts: ["寝巻き（ねまき）", "着巻き（きまき）", "寝る（ねる）", "肌着（はだぎ）"],
+        ans: 0,
+        tr: "Kata yang maknanya paling dekat dengan 「パジャマ (piyama)」 adalah...",
+        exp: "寝巻き (nemaki) berarti baju tidur, sama artinya dengan パジャマ."
+      },
+      {
+        id: "jp_3", src: "JP Part 1", topic: "Istilah Kaigo",
+        q: "「これから洗顔（せんがん）です」と同じ意味の文はどれですか。",
+        opts: ["これから肩を洗います。", "これから顔を洗います。", "これから頭を洗います。", "これから手を洗います。"],
+        ans: 1,
+        tr: "Kalimat mana yang sama artinya dengan 「sekarang akan melakukan せんがん (cuci muka)」?",
+        exp: "洗顔 (sengan) = 顔を洗う (mencuci wajah)."
+      },
+      {
+        id: "jp_4", src: "JP Part 1 & 3", topic: "Istilah Kaigo",
+        q: "「羞恥心（しゅうちしん）」の意味に近い言葉はどれですか。",
+        opts: ["うれしい", "かなしい", "はずかしい", "あたらしい"],
+        ans: 2,
+        tr: "Kata yang maknanya dekat dengan 「羞恥心 (rasa malu)」 adalah...",
+        exp: "羞恥心 (shuuchishin) = はずかしい (hazukashii / malu)."
+      },
+      {
+        id: "jp_5", src: "JP Part 1", topic: "Shift & Kerja",
+        q: "「仕事が終わる」の意味に近い言葉はどれですか。",
+        opts: ["退散（たいさん）", "退院（たいいん）", "退勤（たいきん）", "出勤（しゅっきん）"],
+        ans: 2,
+        tr: "Kata yang maknanya dekat dengan 「pekerjaan selesai」 adalah...",
+        exp: "退勤 (taikin) berarti pulang/selesai kerja. 退院 berarti keluar RS, 出勤 berarti masuk kerja."
+      },
+      {
+        id: "jp_6", src: "JP Part 1 & 4", topic: "Istilah Kaigo",
+        q: "「更衣（こうい）」と同じ意味の言葉はどれですか。",
+        opts: ["着ます", "着替えます", "掛けます", "脱ぎます"],
+        ans: 1,
+        tr: "Arti dari 「更衣 (koui)」 adalah...",
+        exp: "更衣 (koui) artinya mengganti pakaian (着替えます / kigaemasu)."
+      },
+      {
+        id: "jp_7", src: "JP Part 1 & 24", topic: "Perawatan Tubuh",
+        q: "お風呂に入れないので、体を（　　　）。",
+        opts: ["干します", "拭きます", "洗います", "測ります"],
+        ans: 1,
+        tr: "Karena tidak bisa masuk bak mandi, tubuhnya (di... / diseka).",
+        exp: "拭きます (fukimasu) berarti mengelap/menyeka tubuh (seishiki / 清拭)."
+      },
+      {
+        id: "jp_8", src: "JP Part 1 & 3", topic: "Kondisi Fisik",
+        q: "熱があって、汗を（　　　）。",
+        opts: ["かみます", "かきます", "かいます", "のみます"],
+        ans: 1,
+        tr: "Sedang demam, dan (berkeringat).",
+        exp: "Pasangan kata kerja untuk keringat (汗) adalah かきます (ase o kakimasu = berkeringat)."
+      },
+      {
+        id: "jp_9", src: "JP Part 3 & 24", topic: "Komunikasi",
+        q: "同じ意味を選んでください。「食器を下げますね。」",
+        opts: ["食器を洗いますね", "食器を置きますね", "食器を片付けますね", "食器を持ちますね"],
+        ans: 2,
+        tr: "Pilih makna yang sama: 「Saya bereskan/angkat peralatan makannya ya.」",
+        exp: "食器を下げる (shokki o sageru) sama artinya dengan 食器を片付ける (membereskan alat makan)."
+      },
+      {
+        id: "jp_10", src: "JP Part 3", topic: "Operan / Laporan",
+        q: "リーダー：「鈴木さんの体にほかに痛いところがないか（　　　）ください。」",
+        opts: ["相談して", "観察して", "説明して", "準備して"],
+        ans: 1,
+        tr: "Leader: 「Tolong (amati) apakah ada bagian tubuh lain Suzuki-san yang sakit.」",
+        exp: "観察して (kansatsu shite) berarti mengobservasi/mengamati kondisi tubuh pengguna."
+      },
+      {
+        id: "jp_11", src: "JP Part 3", topic: "Perawatan Mulut",
+        q: "寝る前に、入れ歯を（　　　）。",
+        opts: ["つけます", "外します", "着ます", "かぶります"],
+        ans: 1,
+        tr: "Sebelum tidur, gigi palsunya (dilepas).",
+        exp: "外します (hazushimasu) berarti melepas gigi palsu sebelum tidur."
+      },
+      {
+        id: "jp_12", src: "JP Part 4", topic: "Kondisi Fisik",
+        q: "用語「身体の状態」：意味「胃の中にあるものを口から外に出すこと（嘔吐）」。",
+        opts: ["面会", "転倒", "吐く", "むせる"],
+        ans: 2,
+        tr: "Istilah kondisi tubuh untuk 「mengeluarkan isi lambung lewat mulut (muntah)」.",
+        exp: "吐く (haku) berarti muntah (嘔吐). むせる artinya tersedak."
+      },
+      {
+        id: "jp_13", src: "JP Part 4", topic: "Mandi",
+        q: "介護職：「お湯の加減はいかがですか。」\n利用者：「（　　　）。もっと熱いお湯のほうがいいよ。」",
+        opts: ["むらい", "ぬるい", "ふるい", "つめたい"],
+        ans: 1,
+        tr: "Perawat: 「Bagaimana suhu air hangatnya?」 Pengguna: 「(Kurang hangat). Lebih baik yang lebih panas.」",
+        exp: "ぬるい (nurui) berarti suam-suam kuku / kurang panas."
+      },
+      {
+        id: "jp_14", src: "JP Part 4", topic: "Shift & Kerja",
+        q: "「出勤します（しゅっきんします）」と同じ意味を選んでください。",
+        opts: ["家で休むこと", "トイレに行くこと", "仕事を休むこと", "仕事に行くこと"],
+        ans: 3,
+        tr: "Arti yang sama dengan 「出勤します (shukkin shimasu)」 adalah...",
+        exp: "出勤します berarti berangkat/masuk kerja (仕事に行くこと)."
+      },
+      {
+        id: "jp_15", src: "JP Part 24", topic: "Alat Bantu",
+        q: "（Perawat membantu pengguna di toilet）この介護は何ですか。",
+        opts: ["歩行介護", "排泄介護", "移動介護", "就寝介護"],
+        ans: 1,
+        tr: "Kegiatan membantu pengguna di toilet disebut...",
+        exp: "排泄介護 (haisetsu kaigo) adalah bantuan eliminasi (BAK/BAB)."
+      }
+    ];
+
+    // ====== 4. STATE & STORAGE ======
+    const STORAGE_KEY = "ssw_kaigo_app_v2";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      hafal: [],
+      favs: [],
+      wrongs: [],
+      history: []
+    };
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStatsUI();
+    }
+
+    // Background Rotator
+    let bgIdx = 1, autoBg = true, bgTimer = null;
+    function setBgTheme(n) {
+      bgIdx = n;
+      document.getElementById("bg-rotator").className = "bg-theme-" + n;
+    }
+    function startBgTimer() {
+      if (bgTimer) clearInterval(bgTimer);
+      bgTimer = setInterval(() => {
+        if (!autoBg) return;
+        bgIdx = bgIdx >= 3 ? 1 : bgIdx + 1;
+        setBgTheme(bgIdx);
+      }, 9000);
+    }
+    function toggleAutoBg() {
+      autoBg = !autoBg;
+      const btn = document.getElementById("btn-auto-bg");
+      btn.textContent = autoBg ? "Auto Ganti: ON" : "Auto Ganti: OFF";
+    }
+    startBgTimer();
+
+    // Navigation
+    function switchTab(tab) {
+      ["beranda", "kotoba", "kanji", "latihan", "menu"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function openLatihan(lang) {
+      switchTab("latihan");
+      startQuizMode("latihan", lang);
+    }
+    function openSimulasi(lang) {
+      switchTab("latihan");
+      startQuizMode("simulasi", lang);
+    }
+
+    // Stats UI
+    function updateStatsUI() {
+      document.getElementById("stat-hafal").textContent = state.hafal.length;
+      document.getElementById("kotoba-hafal-badge").textContent = state.hafal.length + " Hafal";
+      document.getElementById("stat-fav").textContent = state.favs.length;
+      document.getElementById("count-fav").textContent = state.favs.length;
+      document.getElementById("count-wrong").textContent = state.wrongs.length;
+      if (state.history.length > 0) {
+        const avg = Math.round(state.history.reduce((a, b) => a + b.pct, 0) / state.history.length);
+        document.getElementById("stat-mastery").textContent = avg + "%";
+        document.getElementById("home-history-list").innerHTML = state.history.slice(0, 4).map(h =>
+          `<div class="flex items-center justify-between py-1.5 border-b border-white/5 last:border-0">
+            <span class="text-slate-200 font-medium">${h.label}</span>
+            <span class="text-emerald-400 font-bold">${h.correct}/${h.total} (${h.pct}%)</span>
+          </div>`
+        ).join("");
+      } else {
+        document.getElementById("stat-mastery").textContent = "0%";
+        document.getElementById("home-history-list").textContent = "Belum ada riwayat simulasi atau latihan.";
+      }
+    }
+
+    // ====== 5. KOTOBA RENDER ======
+    let activeKotobaCat = "ALL";
+    function renderKotobaCats() {
+      const cats = ["ALL", ...new Set(KOTOBA_DATA.map(k => k.cat))];
+      document.getElementById("kotoba-cat-chips").innerHTML = cats.map(c =>
+        `<button onclick="activeKotobaCat='${c}';renderKotobaCats();renderKotoba();" class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 border transition ${activeKotobaCat===c ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-white/5 text-slate-300 border-white/10'}">${c==='ALL'?'Semua':c}</button>`
+      ).join("");
+    }
+    function toggleHafal(jp) {
+      const i = state.hafal.indexOf(jp);
+      if (i >= 0) state.hafal.splice(i, 1); else state.hafal.push(jp);
+      saveState();
+      renderKotoba();
+    }
+    function renderKotoba() {
+      const q = (document.getElementById("kotoba-search").value || "").toLowerCase();
+      const filtered = KOTOBA_DATA.filter(k =>
+        (activeKotobaCat === "ALL" || k.cat === activeKotobaCat) &&
+        (k.jp.toLowerCase().includes(q) || k.hira.toLowerCase().includes(q) || k.id.toLowerCase().includes(q))
+      );
+      document.getElementById("kotoba-total").textContent = KOTOBA_DATA.length;
+      document.getElementById("kotoba-list").innerHTML = filtered.map(k => {
+        const done = state.hafal.includes(k.jp);
+        return `<div class="glass-card p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="text-lg font-bold text-white">${k.jp}</span>
+              <span class="text-xs text-emerald-400">${k.hira}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-400">${k.cat}</span>
+            </div>
+            <div class="text-xs text-slate-300 mt-0.5">${k.id}</div>
+          </div>
+          <button onclick="toggleHafal('${k.jp.replace(/'/g,"\\'")}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-white/5 text-slate-400 border-white/10'}">
+            ${done ? '✓ Hafal' : 'Tandai'}
+          </button>
+        </div>`;
+      }).join("") || `<div class="text-center text-xs text-slate-400 py-8">Kosakata tidak ditemukan.</div>`;
+    }
+
+    // ====== 6. FLASHCARD ======
+    let fcIndex = 0;
+    function renderFlashcard() {
+      const item = KOTOBA_DATA[fcIndex];
+      document.getElementById("fc-card").classList.remove("flipped");
+      document.getElementById("fc-counter").textContent = `${fcIndex + 1} / ${KOTOBA_DATA.length}`;
+      document.getElementById("fc-cat").textContent = item.cat;
+      document.getElementById("fc-jp").textContent = item.jp;
+      document.getElementById("fc-hira").textContent = item.hira;
+      document.getElementById("fc-id").textContent = item.id;
+    }
+    function moveFlashcard(dir) {
+      fcIndex = (fcIndex + dir + KOTOBA_DATA.length) % KOTOBA_DATA.length;
+      renderFlashcard();
+    }
+
+    // ====== 7. QUIZ & SIMULATION ENGINE ======
+    let qMode = "latihan", qLang = "id", qList = [], qIdx = 0, qAnswers = {}, simTimerInt = null, simSeconds = 0;
+
+    function populateTopicFilter() {
+      const topics = [...new Set([...QUIZ_ID, ...QUIZ_JP].map(x => x.topic))];
+      const sel = document.getElementById("filter-topic");
+      sel.innerHTML = `<option value="ALL">Semua Topik</option>` + topics.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function startQuizMode(mode, lang) {
+      qMode = mode; qLang = lang;
+      const topic = document.getElementById("filter-topic").value;
+      const base = lang === "id" ? QUIZ_ID : QUIZ_JP;
+      let pool = topic === "ALL" ? base : base.filter(x => x.topic === topic);
+      if (pool.length === 0) pool = base;
+      launchQuiz(shuffle(pool), mode, lang === "id" ? "Indonesia" : "Jepang");
+    }
+    function startSpecialQuiz(type) {
+      const all = [...QUIZ_ID, ...QUIZ_JP];
+      const ids = type === "fav" ? state.favs : state.wrongs;
+      const pool = all.filter(x => ids.includes(x.id));
+      if (pool.length === 0) {
+        alert(type === "fav" ? "Belum ada soal favorit." : "Tidak ada daftar soal salah. Mantap!");
+        return;
+      }
+      launchQuiz(shuffle(pool), "latihan", type === "fav" ? "Favorit" : "Ulangi Salah");
+    }
+    function launchQuiz(list, mode, label) {
+      qList = list; qIdx = 0; qAnswers = {}; qMode = mode;
+      document.getElementById("latihan-lobby").classList.add("hidden");
+      document.getElementById("latihan-result").classList.add("hidden");
+      document.getElementById("latihan-active").classList.remove("hidden");
+      document.getElementById("quiz-mode-badge").textContent = (mode === "simulasi" ? "Simulasi: " : "Latihan: ") + label;
+      document.getElementById("sim-nav-wrap").classList.toggle("hidden", mode !== "simulasi");
+      document.getElementById("quiz-timer").classList.toggle("hidden", mode !== "simulasi");
+      if (simTimerInt) clearInterval(simTimerInt);
+      if (mode === "simulasi") {
+        simSeconds = Math.max(qList.length * 45, 180);
+        updateTimerText();
+        simTimerInt = setInterval(() => {
+          simSeconds--;
+          updateTimerText();
+          if (simSeconds <= 0) finishSimulation();
+        }, 1000);
+      }
+      renderQuestion();
+    }
+    function updateTimerText() {
+      const m = String(Math.floor(Math.max(0, simSeconds) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, simSeconds) % 60).padStart(2, "0");
+      document.getElementById("quiz-timer").textContent = `${m}:${s}`;
+    }
+    function exitQuiz() {
+      if (simTimerInt) clearInterval(simTimerInt);
+      document.getElementById("latihan-active").classList.add("hidden");
+      document.getElementById("latihan-result").classList.add("hidden");
+      document.getElementById("latihan-lobby").classList.remove("hidden");
+      updateStatsUI();
+    }
+    function toggleFavoriteCurrent() {
+      const item = qList[qIdx];
+      const i = state.favs.indexOf(item.id);
+      if (i >= 0) state.favs.splice(i, 1); else state.favs.push(item.id);
+      saveState();
+      renderQuestion();
+    }
+    function renderQuestion() {
+      const item = qList[qIdx];
+      const chosen = qAnswers[item.id];
+      document.getElementById("quiz-progress-text").textContent = `${qIdx + 1} / ${qList.length}`;
+      document.getElementById("q-source").textContent = `${item.src} • ${item.topic}`;
+      document.getElementById("q-text").textContent = item.q;
+      const isFav = state.favs.includes(item.id);
+      document.getElementById("q-fav-btn").textContent = isFav ? "★" : "☆";
+      document.getElementById("q-fav-btn").className = "text-xl leading-none " + (isFav ? "text-amber-400" : "text-slate-400");
+
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("q-options").innerHTML = item.opts.map((opt, idx) => {
+        let cls = "opt-btn";
+        let disabled = "";
+        if (qMode === "latihan" && chosen !== undefined) {
+          disabled = "disabled";
+          if (idx === item.ans) cls += " correct";
+          else if (idx === chosen && chosen !== item.ans) cls += " wrong";
+        } else if (qMode === "simulasi" && chosen === idx) {
+          cls += " selected";
+        }
+        return `<button ${disabled} onclick="selectOption(${idx})" class="${cls}"><span class="font-bold mr-2">${letters[idx]}.</span>${opt}</button>`;
+      }).join("");
+
+      const fb = document.getElementById("q-feedback");
+      if (qMode === "latihan" && chosen !== undefined) {
+        fb.classList.remove("hidden");
+        const ok = chosen === item.ans;
+        document.getElementById("fb-status").innerHTML = ok
+          ? `<span class="text-emerald-400">✓ Jawaban Benar!</span>`
+          : `<span class="text-rose-400">✕ Kurang Tepat. Jawaban benar: ${letters[item.ans]}</span>`;
+        const trEl = document.getElementById("fb-translation");
+        if (item.tr) { trEl.classList.remove("hidden"); trEl.textContent = "Terjemahan: " + item.tr; }
+        else trEl.classList.add("hidden");
+        document.getElementById("fb-explain").textContent = "Pembahasan: " + item.exp;
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("btn-prev-q").disabled = qIdx === 0;
+      const isLast = qIdx === qList.length - 1;
+      document.getElementById("btn-next-q").classList.toggle("hidden", isLast);
+      document.getElementById("btn-finish-sim").classList.toggle("hidden", !isLast);
+
+      if (qMode === "simulasi") {
+        document.getElementById("sim-nav-grid").innerHTML = qList.map((it, i) => {
+          const ansDone = qAnswers[it.id] !== undefined;
+          return `<button onclick="qIdx=${i};renderQuestion();" class="py-1.5 rounded text-xs font-bold border ${i===qIdx ? 'border-emerald-400 bg-emerald-500/30 text-white' : ansDone ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300' : 'border-white/10 bg-white/5 text-slate-400'}">${i+1}</button>`;
+        }).join("");
+      }
+    }
+    function selectOption(idx) {
+      const item = qList[qIdx];
+      qAnswers[item.id] = idx;
+      if (qMode === "latihan") {
+        if (idx === item.ans) state.wrongs = state.wrongs.filter(id => id !== item.id);
+        else if (!state.wrongs.includes(item.id)) state.wrongs.push(item.id);
+        saveState();
+      }
+      renderQuestion();
+    }
+    function prevQuestion() { if (qIdx > 0) { qIdx--; renderQuestion(); } }
+    function nextQuestion() { if (qIdx < qList.length - 1) { qIdx++; renderQuestion(); } }
+    function finishSimulation() {
+      if (simTimerInt) clearInterval(simTimerInt);
+      let correct = 0, wrong = 0;
+      const letters = ["A", "B", "C", "D"];
+      const reviewHtml = qList.map((item, i) => {
+        const chosen = qAnswers[item.id];
+        const ok = chosen === item.ans;
+        if (ok) {
+          correct++;
+          state.wrongs = state.wrongs.filter(id => id !== item.id);
+        } else {
+          wrong++;
+          if (!state.wrongs.includes(item.id)) state.wrongs.push(item.id);
+        }
+        return `<div class="glass-card p-3.5 text-xs space-y-1 border ${ok ? 'border-emerald-500/30' : 'border-rose-500/30'}">
+          <div class="font-bold ${ok ? 'text-emerald-400' : 'text-rose-400'}">${i+1}. ${ok ? 'BENAR' : 'SALAH'} • Jawaban Benar: ${letters[item.ans]}</div>
+          <div class="text-white font-medium">${item.q}</div>
+          ${item.tr ? `<div class="text-sky-300">Arti: ${item.tr}</div>` : ''}
+          <div class="text-slate-300">${item.exp}</div>
+        </div>`;
+      }).join("");
+      const pct = Math.round((correct / qList.length) * 100);
+      state.history.unshift({
+        label: document.getElementById("quiz-mode-badge").textContent,
+        correct, total: qList.length, pct,
+        date: new Date().toLocaleDateString("id-ID")
+      });
+      if (state.history.length > 20) state.history.pop();
+      saveState();
+
+      document.getElementById("latihan-active").classList.add("hidden");
+      document.getElementById("latihan-result").classList.remove("hidden");
+      document.getElementById("res-percent").textContent = pct + "%";
+      document.getElementById("res-correct").textContent = correct;
+      document.getElementById("res-wrong").textContent = wrong;
+      document.getElementById("res-review-list").innerHTML = reviewHtml;
+    }
+
+    function resetAllProgress() {
+      if (confirm("Yakin ingin mereset semua progres hafalan, favorit, dan riwayat nilai?")) {
+        state = { hafal: [], favs: [], wrongs: [], history: [] };
+        saveState();
+        renderKotoba();
+      }
+    }
+
+    // Init
+    populateTopicFilter();
+    renderKotobaCats();
+    renderKotoba();
+    renderFlashcard();
+    updateStatsUI();
+  </script>
+</body>
+</html>
